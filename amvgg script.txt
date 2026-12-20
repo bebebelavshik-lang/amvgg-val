@@ -1,0 +1,121 @@
+-- TGK QWEX | AMVGG WHITE EDITION
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "TGK_QWEX"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local white = Color3.fromRGB(255,255,255)
+local blue = Color3.fromRGB(55,125,230)
+local grey = Color3.fromRGB(240,243,248)
+local black = Color3.fromRGB(30,35,45)
+
+local main = Instance.new("Frame",gui)
+main.Size = UDim2.fromOffset(360,270)
+main.Position = UDim2.new(0.5,-180,0.5,-135)
+main.BackgroundColor3 = white
+main.Active = true
+Instance.new("UICorner",main).CornerRadius = UDim.new(0,14)
+
+local stroke = Instance.new("UIStroke",main)
+stroke.Color = blue
+stroke.Thickness = 2
+
+local title = Instance.new("TextLabel",main)
+title.Size = UDim2.new(1,0,0,40)
+title.BackgroundColor3 = blue
+title.Text = "TGK QWEX | AMVGG"
+title.TextColor3 = white
+title.Font = Enum.Font.GothamBold
+title.TextSize = 17
+Instance.new("UICorner",title).CornerRadius = UDim.new(0,12)
+
+local status = Instance.new("TextLabel",main)
+status.Position = UDim2.fromOffset(10,55)
+status.Size = UDim2.new(1,-20,0,30)
+status.BackgroundColor3 = grey
+status.TextColor3 = black
+status.Text = "AMVGG: Connecting..."
+status.Font = Enum.Font.Gotham
+status.TextSize = 14
+
+local output = Instance.new("TextLabel",main)
+output.Position = UDim2.fromOffset(10,95)
+output.Size = UDim2.new(1,-20,0,110)
+output.BackgroundColor3 = grey
+output.TextColor3 = black
+output.Text = "Waiting for market data..."
+output.TextWrapped = true
+output.TextYAlignment = Enum.TextYAlignment.Top
+output.Font = Enum.Font.Gotham
+output.TextSize = 13
+
+local button = Instance.new("TextButton",main)
+button.Position = UDim2.new(0,10,1,-50)
+button.Size = UDim2.new(1,-20,0,38)
+button.BackgroundColor3 = blue
+button.TextColor3 = white
+button.Text = "CHECK AMVGG"
+button.Font = Enum.Font.GothamBold
+button.TextSize = 15
+Instance.new("UICorner",button).CornerRadius = UDim.new(0,8)
+
+local function check()
+    status.Text = "Checking AMVGG..."
+
+    local success, data = pcall(function()
+        return game:HttpGet("https://amvgg.com/trending")
+    end)
+
+    if success then
+        status.Text = "Website connected"
+        output.Text = "AMVGG website loaded.\n\nFor exact values and trends, the site's data API must be connected."
+    else
+        status.Text = "Connection error"
+        output.Text = "Could not connect to AMVGG."
+    end
+end
+
+button.MouseButton1Click:Connect(check)
+
+-- Drag window
+local UIS = game:GetService("UserInputService")
+local dragging = false
+local dragStart
+local startPos
+
+title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+task.spawn(function()
+    while gui.Parent do
+        check()
+        task.wait(900)
+    end
+end)
